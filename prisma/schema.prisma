@@ -1,0 +1,55 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum PaymentStatus {
+  CREATED
+  SUCCESS
+  FAILED
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  name        String
+  slug        String   @unique
+  description String
+  price       Int
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+
+  orders Order[]
+}
+
+model Order {
+  id        Int         @id @default(autoincrement())
+  productId Int
+  amount    Int
+  quantity  Int         @default(1)
+  status    OrderStatus @default(PENDING)
+  createdAt DateTime    @default(now())
+
+  product Product  @relation(fields: [productId], references: [id])
+  payment Payment?
+}
+
+model Payment {
+  id                Int           @id @default(autoincrement())
+  orderId           Int           @unique
+  providerOrderId   String?       @unique
+  providerPaymentId String?       @unique
+  status            PaymentStatus @default(CREATED)
+  createdAt         DateTime      @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+}
